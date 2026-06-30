@@ -42,13 +42,13 @@ public interface ProductDao extends JpaRepository<Product, Integer> {
 
     //    Metodo 1. Recupera los productos paginados
     @Query(value = "select p from Product p left join p.presentation", 
-        countQuery = "select count(p) from product p left join p.presentation"
+        countQuery = "select count(p) from Product p left join p.presentation"
     )
     public Page<Product> findAll(Pageable pageable);
 
 
     // Metodo 2. Recupera los productos ordenados, sin paginacion    
-    @Query(value = "select p from product p left join fetch p.presentation")
+    @Query(value = "select p from Product p left join fetch p.presentation")
     public List<Product> findAll(Sort sort);
 
 

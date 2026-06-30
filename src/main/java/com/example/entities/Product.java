@@ -2,6 +2,8 @@ package com.example.entities;
 
 import java.math.BigDecimal;
 
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
@@ -53,7 +55,9 @@ public class Product {
     @Min(value = 0, message = "El precio no puede estar en valores negativos")
     private BigDecimal price;
 
+    @NotNull(message = "La presentacion del producto es requerida ")
     @ManyToOne(fetch = FetchType.LAZY)
+    @JsonIgnoreProperties({"hibernateLazyInitializer","handler"})
     private Presentation presentation;
 
 }
