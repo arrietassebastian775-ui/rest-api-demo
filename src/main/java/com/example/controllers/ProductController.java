@@ -1,5 +1,6 @@
 package com.example.controllers;
 
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -11,6 +12,8 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.validation.BindingResult;
+import org.springframework.validation.ObjectError;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
@@ -18,10 +21,13 @@ import org.springframework.web.bind.annotation.RestController;
 import com.example.entities.Product;
 import com.example.service.ProductService;
 
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 
 
 
@@ -96,6 +102,7 @@ public class ProductController {
 
         @GetMapping("/{id}")
         public ResponseEntity<Map<String, Object>> findProductById(
+
             @PathVariable(name = "id", required = true) int product_id) {
 
                 Map<String, Object> responseAsMAp = new HashMap<>();
@@ -128,4 +135,50 @@ public class ProductController {
 
             return responseEntity;
         }
-}
+
+        
+        // Metodo que recibe por el post el producto para ser persistido, guardado, y que valida el json
+        // recibido, para comprobar si esta bien formado o no
+    
+        @PostMapping
+        public ResponseEntity<Map<String, Object>> saveProduct(@Valid @RequestBody Product product,
+                         BindingResult result) {
+
+            List<String> mensajeDeError = new ArrayList<>();
+            Map<String, Object> responseAsMap = new HashMap<>();
+            ResponseEntity<Map<String, Object>> responseEntity = null;
+
+            // Primero comprobar si hay errores en el producto recibido
+            if (result.hasErrors()) {
+                // Recuperamos los errores que tiene el producto rcibido y se lo informamos al 
+                // que realizo la peticion (request) de persistir el producto
+                List<ObjectError> objectErrors = result.getAllErrors(); 
+
+                objectErrors.stream().forEach(objectError -> 
+                    mensajeDeError.add(objectError.getDefaultMessage()));
+
+                responseAsMap.put("El producto tiene los siguientes errores; ", mensajeDeError);
+                responseAsMap.put("Producto mal formado: ", product);
+                responseEntity = new ResponseEntity<Map<String,Object>>(responseAsMap, HttpStatus.BAD_REQUEST);
+            
+                return responseEntity;
+            }
+            
+
+            //  Persistimos el producto porque si hemos llegadoa este punto es que esta bien formado
+
+            try {
+                Product productoPersistido = productService.save(product);
+                responseAsMap.put("Mensaje: ", "Producto pesistido exitosamente");
+                responseAsMap.put("Producto Persistido: ", productoPersistido);
+                responseEntity = new ResponseEntity<Map<String,Object>>(responseAsMap, HttpStatus.CREATED);
+            } catch (DataAccessException e) {
+                responseAsMap.put("Error grave", "No ha podido ser guardado el producto y la causa mas probable es: " 
+                            + e.getMostSpecificCause().getMessage());
+                responseEntity = new ResponseEntity<Map<String,Object>>(responseAsMap, HttpStatus.INTERNAL_SERVER_ERROR);
+            }
+
+            return responseEntity;
+        }
+    }
+
