@@ -55,9 +55,13 @@ public class Product {
     @Min(value = 0, message = "El precio no puede estar en valores negativos")
     private BigDecimal price;
 
-    @NotNull(message = "La presentacion del producto es requerida ")
+    @NotNull(message = "La presentación del producto es requerida")
     @ManyToOne(fetch = FetchType.LAZY)
     @JsonIgnoreProperties({"hibernateLazyInitializer","handler"})
     private Presentation presentation;
+
+    private String productImage;
+    
+
 
 }
